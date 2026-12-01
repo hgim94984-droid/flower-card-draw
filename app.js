@@ -101,6 +101,15 @@
     return a;
   }
 
+  // 신규 꽃(names.js 의 NEW_FLOWERS)을 먼저: 아직 안 나온 신규 꽃으로 채우고, 모자라면 나머지에서 무작위
+  let newQueue = shuffleArray((window.NEW_FLOWERS || []).map(function (f) { return 'images/' + f; }));
+  function pickWithNewFirst(n) {
+    const take = newQueue.splice(0, n);
+    const picked = POOL.filter(function (c) { return take.indexOf(c.src) >= 0; });
+    const rest = pickRandom(POOL.filter(function (c) { return picked.indexOf(c) < 0; }), n - picked.length);
+    return shuffleArray(picked.concat(rest));
+  }
+
   function pickRandom(arr, n) {
     return shuffleArray(arr).slice(0, n);
   }
@@ -497,7 +506,7 @@
     setStep(2);
     say('오늘의 꽃 ' + state.count + '장을 뽑고 있어요…');
 
-    const chosen = pickRandom(POOL, state.count);
+    const chosen = pickWithNewFirst(state.count);
     if (state.faceUpStart) {
       await preload(chosen.map(function (c) { return c.src; }), 2500);
     }
